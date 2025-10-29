@@ -1,5 +1,6 @@
 
 import 'package:animated_toggle_switch/animated_toggle_switch.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:evently/core/Strings_Manager.dart';
 import 'package:evently/core/asset_manager.dart';
 import 'package:evently/core/color_manger.dart';
@@ -14,7 +15,6 @@ import 'package:gap/gap.dart';
 class StartScreen extends StatelessWidget {
   static const String routeName = "screen start" ;
   const StartScreen({super.key});
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -38,17 +38,17 @@ class StartScreen extends StatelessWidget {
                 Align(
                   alignment: Alignment.center,
                     child: Image.asset(AssetsManager.bingCreative1))),
-                Text(StringsManager.personalizeExp,
+                Text(StringsManager.personalizeExp.tr(),
                     style: Theme.of(context).textTheme.titleMedium
                 ),
                 Gap(28),
-                Text(StringsManager.startDesc,style:
+                Text(StringsManager.startDesc.tr(),style:
                 Theme.of(context).textTheme.titleSmall,),
                 Gap(28),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(StringsManager.language , style:
+                    Text(StringsManager.language.tr() , style:
                     Theme.of(context).textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.w500 ,
                     ),),
@@ -59,7 +59,7 @@ class StartScreen extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(StringsManager.theme , style:
+                    Text(StringsManager.theme.tr() , style:
                     Theme.of(context).textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.w500 ,
                     ),),
@@ -71,7 +71,7 @@ class StartScreen extends StatelessWidget {
             ),
           ),
           CustomButton(
-            title: StringsManager.letsStart,
+            title: StringsManager.letsStart.tr(),
             onPressed: (){
               
             },

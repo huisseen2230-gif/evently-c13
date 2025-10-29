@@ -1,4 +1,5 @@
 import 'package:animated_toggle_switch/animated_toggle_switch.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:evently/core/asset_manager.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -13,6 +14,21 @@ class LanguageToggle extends StatefulWidget {
 class _LanguageToggleState extends State<LanguageToggle> {
   int currentValue = 0 ;
   @override
+  void initState() {
+    // TODO: implement initState
+    super.initState();
+   WidgetsBinding.instance.addPostFrameCallback((timestamp) {
+     if (context.locale.languageCode == 'ar') {
+       currentValue = 1;
+     } else {
+       currentValue = 0;
+     }
+     setState(() {
+
+     });
+   });
+  }
+  @override
   Widget build(BuildContext context) {
     return   AnimatedToggleSwitch<int>.rolling(
       current: currentValue,
@@ -20,6 +36,9 @@ class _LanguageToggleState extends State<LanguageToggle> {
       onChanged: (newValue){
        setState(() {
          currentValue = newValue ;
+         currentValue==0
+             ?context.setLocale(Locale('en'))
+             :context.setLocale(Locale('ar'));
        });
       },
       iconOpacity: 1,
