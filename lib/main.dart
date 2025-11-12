@@ -4,6 +4,7 @@ import 'package:evently/core/color_manger.dart';
 import 'package:evently/core/prefs_helper.dart';
 import 'package:evently/firebase_options.dart';
 import 'package:evently/providers/theme_provider.dart';
+import 'package:evently/providers/userProvider.dart';
 import 'package:evently/ui/create_event_screen/create_event_screen.dart';
 import 'package:evently/ui/forget%20password/screen/forget_password_screen.dart';
 import 'package:evently/ui/home_screen/screen/home_screen.dart';
@@ -57,7 +58,9 @@ class MyApp extends StatelessWidget {
       RegisterScreen.routeName:(_)=>RegisterScreen(),
       LoginScreen.routeName:(_)=>LoginScreen(),
       ForgetPasswordScreen.routeName:(_)=>ForgetPasswordScreen(),
-      HomeScreen.routeName:(_)=>HomeScreen(),
+      HomeScreen.routeName:(_)=>ChangeNotifierProvider(
+          create: (context) => UserProvider()..getUser(),
+          child: HomeScreen()),
       CreateEventScreen.routeName:(_)=>CreateEventScreen(),
       },
       initialRoute: FirebaseAuth.instance.currentUser==null

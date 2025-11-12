@@ -1,9 +1,13 @@
+import 'package:evently/core/FireStoreHandler.dart';
 import 'package:evently/core/asset_manager.dart';
 import 'package:evently/core/reusable_components/custom_feild.dart';
 import 'package:evently/ui/home_screen/taps/homeTap/event%20widget.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:gap/gap.dart';
+
+import '../../../../model/Event.dart';
 
 class LoveTap extends StatefulWidget {
   const LoveTap({super.key});
@@ -47,12 +51,29 @@ class _LoveTapState extends State<LoveTap> {
                 controller: searchController
             ),
             Gap(16),
-            Expanded(
-              child: ListView.separated(itemBuilder: (context, index) => EventWidget(),
-                  separatorBuilder: (context, index) => Gap(16),
-                  itemCount: 10
-              ),
-            ),
+             Expanded(
+               child:FutureBuilder(
+                 future: FireStoreHandler.getMyWishList(
+                   FirebaseAuth.instance.currentUser!.uid
+                 ),
+                 builder: (context, snapshot) {
+                   if (snapshot.connectionState == ConnectionState.waiting) {
+                     return Center(child: CircularProgressIndicator(),);
+                   } else if (snapshot.hasError) {
+                     return Text(snapshot.error!.toString());
+                   } else {
+                     List<Event> events = snapshot.data ?? [];
+                     return events.isEmpty
+                         ?const Center(child: Text("There is no events"))
+                         :ListView.separated(itemBuilder: (context, index) =>
+                         EventWidget(event: events[index],),
+                         separatorBuilder: (context, index) => Gap(16),
+                         itemCount: events.length
+                     );
+                   }
+                 },
+               )
+             ),
           ],
         ),
       ),

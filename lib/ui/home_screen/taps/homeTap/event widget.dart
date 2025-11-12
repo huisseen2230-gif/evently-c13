@@ -1,20 +1,38 @@
+
+import 'package:evently/core/FireStoreHandler.dart';
 import 'package:evently/core/asset_manager.dart';
 import 'package:evently/core/color_manger.dart';
+import 'package:evently/core/constants.dart';
+import 'package:evently/core/dialogUtils.dart';
+import 'package:evently/model/Event.dart';
+import 'package:evently/providers/userProvider.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:intl/intl.dart';
+import 'package:provider/provider.dart';
 
-class EventWidget extends StatelessWidget {
-  const EventWidget({super.key});
+class EventWidget extends StatefulWidget {
+  final Event event ;
+  const EventWidget({super.key,required this.event});
 
   @override
+  State<EventWidget> createState() => _EventWidgetState();
+}
+
+class _EventWidgetState extends State<EventWidget> {
+  @override
   Widget build(BuildContext context) {
+    UserProvider userProvider = Provider.of<UserProvider>(context) ;
+    List<String> userFavoritesIds =
+        userProvider.user?.favorites??[];
     double height = MediaQuery.of(context).size.height ;
     return Container(
       height: height*0.25,
       decoration: BoxDecoration(
         image: DecorationImage(
           fit: BoxFit.cover,
-            image:AssetImage(AssetsManager.birthdayCard) ,
+            image:AssetImage(getImageByCategory()) ,
         ),
         borderRadius: BorderRadius.circular(8)
       ),
@@ -32,12 +50,13 @@ class EventWidget extends StatelessWidget {
               ),
               child: Column(
                 children: [
-                  Text("21",style: Theme.of(context).textTheme.titleMedium,),
-                  Text("jon",style: Theme.of(context).textTheme.titleMedium)
+                  Text(widget.event.date!.toDate().day.toString(),style: Theme.of(context).textTheme.titleMedium,),
+                  Text(DateFormat.MMM().format(widget.event.date!.toDate()),style: Theme.of(context).textTheme.titleMedium)
                 ],
               ) ,
             ),
             Container(
+
               width: double.infinity,
               padding: EdgeInsets.all(8),
               decoration: BoxDecoration(
@@ -47,16 +66,55 @@ class EventWidget extends StatelessWidget {
               child: Row(
                 children: [
                   Expanded(
-                    child: Text("This is a Birthday Party ",
+                    child: Text(widget.event.title??"There is no title",
                       style: Theme.of(context).textTheme.displaySmall,
                     ),
                   ),
-                  SvgPicture.asset(AssetsManager.heartSelected,
-                  height: 24,
-                  width: 24,
-                  colorFilter: ColorFilter.mode(
-                      ColorManager.lightPrimary, BlendMode.srcIn
-                  ),
+                  InkWell(
+                    onTap: ()async {
+
+                      if (userFavoritesIds.contains(widget.event.id)) {
+                        DialogUtils.showLoadingDialog(context);
+                        await FireStoreHandler.removeFromFavorite(
+                            FirebaseAuth.instance.currentUser!.uid,
+                            widget.event.id!
+                        );
+                        setState(() {
+
+                        });
+                        userProvider.user?.favorites?.remove(widget.event.id??"");
+                        await FireStoreHandler.updateUserFavorites(
+                            FirebaseAuth.instance.currentUser!.uid,
+                            userProvider.user?.favorites??[]
+                        );
+                        Navigator.pop(context);
+                      } else {
+                          DialogUtils.showLoadingDialog(context);
+                          await FireStoreHandler.addToFavorite(
+                              FirebaseAuth.instance.currentUser!.uid,
+                              widget.event
+                          );
+                          setState(() {
+
+                          });
+                          userProvider.user?.favorites?.add(widget.event.id??"");
+                          await FireStoreHandler.updateUserFavorites(
+                              FirebaseAuth.instance.currentUser!.uid,
+                              userProvider.user?.favorites??[]
+                          );
+                          Navigator.pop(context);
+                      }
+                    },
+                    child: SvgPicture.asset
+                      (userFavoritesIds.contains(widget.event.id)
+                        ?AssetsManager.heartSelected
+                        :AssetsManager.heartUnselected,
+                    height: 24,
+                    width: 24,
+                    colorFilter: ColorFilter.mode(
+                        ColorManager.lightPrimary, BlendMode.srcIn
+                    ),
+                    )
                   )
                 ],
               ),
@@ -65,5 +123,16 @@ class EventWidget extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  String getImageByCategory(){
+    if(widget.event.category==sportCategory){
+      return AssetsManager.sportsCard ;
+    }
+    else if(widget.event.category==birthdayCategory){
+      return AssetsManager.birthdayCard;
+    }else{
+      return AssetsManager.bookClubCard;
+    }
   }
 }

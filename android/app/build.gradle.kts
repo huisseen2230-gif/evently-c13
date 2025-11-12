@@ -33,6 +33,7 @@ android {
         versionName = flutter.versionName
     }
 
+
     buildTypes {
         release {
             // TODO: Add your own signing config for the release build.
@@ -41,6 +42,17 @@ android {
         }
     }
 }
+dependencies {
+    // مكتبة Firebase الأساسية
+    implementation(platform("com.google.firebase:firebase-bom:34.5.0"))
+    implementation("com.google.firebase:firebase-auth")
+
+    // مكتبات Credential Manager (عشان تسجيل الدخول بحساب Google)
+    implementation("androidx.credentials:credentials:1.3.0")
+    implementation("androidx.credentials:credentials-play-services-auth:1.3.0")
+    implementation("com.google.android.libraries.identity.googleid:googleid:1.1.1")
+}
+
 
 flutter {
     source = "../.."
