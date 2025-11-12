@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:evently/core/Strings_Manager.dart';
 import 'package:evently/core/color_manger.dart';
 import 'package:evently/providers/theme_provider.dart';
+import 'package:evently/providers/userProvider.dart';
 import 'package:evently/ui/home_screen/taps/profileTap/widgets/languageBottomsSheet.dart';
 import 'package:evently/ui/home_screen/taps/profileTap/widgets/themeBottomSheet.dart';
 import 'package:evently/ui/login_screen/screen/login_screen.dart';
@@ -18,6 +19,7 @@ class ProfileTap extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    UserProvider userProvider = Provider.of<UserProvider>(context) ;
     ThemeProvider provider = Provider.of<ThemeProvider>(context) ;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -49,19 +51,24 @@ class ProfileTap extends StatelessWidget {
                 child: Icon(Icons.person,size: 50,color: Colors.grey,),
               ),
               Gap(16),
-              Column(
-                mainAxisAlignment: MainAxisAlignment.start,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text("John Safwat",style: Theme.of(context).textTheme.headlineMedium,),
-                  Gap(8),
-                  Text(FirebaseAuth.instance.currentUser?.email??"No user found",
-                    style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w500
+              Expanded(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    userProvider.isLoading
+                        ?Center(child: CircularProgressIndicator(color: Colors.white,),)
+                        :Text(userProvider.user?.name??"data unavailable",
+                      style: Theme.of(context).textTheme.headlineMedium,),
+                    Gap(8),
+                    Text(FirebaseAuth.instance.currentUser?.email??"No user found",
+                      style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w500
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ],
           ),

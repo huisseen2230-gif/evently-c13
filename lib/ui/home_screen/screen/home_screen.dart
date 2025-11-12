@@ -1,3 +1,4 @@
+import 'package:evently/core/FireStoreHandler.dart';
 import 'package:evently/core/asset_manager.dart';
 import 'package:evently/ui/create_event_screen/create_event_screen.dart';
 import 'package:evently/ui/home_screen/taps/homeTap/home_tap.dart';
@@ -24,6 +25,11 @@ class _HomeScreenState extends State<HomeScreen> {
     LoveTap(),
     ProfileTap()
   ] ;
+  @override
+  void initState() {
+    // TODO: implement initState
+    super.initState();
+  }
   @override
   Widget build(BuildContext context) {
     return  Scaffold(

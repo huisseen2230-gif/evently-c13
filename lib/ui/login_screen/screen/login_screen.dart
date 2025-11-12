@@ -1,4 +1,5 @@
 import 'package:easy_localization/easy_localization.dart';
+import 'package:evently/core/SignInWithGoogle.dart';
 import 'package:evently/core/Strings_Manager.dart';
 import 'package:evently/core/asset_manager.dart';
 import 'package:evently/core/color_manger.dart';
@@ -151,7 +152,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 SizedBox(height: 24,),
                 ElevatedButton(
                     onPressed: (){
-
+                        GoogleSign.loginWithGoolge() ;
                     },
                     style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.transparent,

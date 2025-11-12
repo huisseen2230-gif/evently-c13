@@ -1,4 +1,5 @@
 import 'package:easy_localization/easy_localization.dart';
+import 'package:evently/core/FireStoreHandler.dart';
 import 'package:evently/core/Strings_Manager.dart';
 import 'package:evently/core/asset_manager.dart';
 import 'package:evently/core/color_manger.dart';
@@ -9,10 +10,10 @@ import 'package:evently/core/reusable_components/custom_button.dart';
 import 'package:evently/core/reusable_components/custom_feild.dart';
 import 'package:evently/ui/home_screen/screen/home_screen.dart';
 import 'package:evently/ui/start_screen/widget/language_toggle.dart';
-import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_auth/firebase_auth.dart' as myUser ;
+import 'package:evently/model/User.dart'  ;
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
-
 import '../../../core/Strings_Manager.dart';
 import '../../../core/asset_manager.dart';
 import '../../../core/reusable_components/custom_button.dart';
@@ -170,13 +171,19 @@ class _RegisterScreenState extends State<RegisterScreen> {
     if(formKey.currentState!.validate()){
       try{
         DialogUtils.showLoadingDialog(context);
-        var credential = await FirebaseAuth.instance.createUserWithEmailAndPassword(
+        var credential = await myUser.FirebaseAuth.instance.createUserWithEmailAndPassword(
             email: emailController.text,
             password: passwordController.text
         );
+       await FireStoreHandler.AddUser(User(
+         id: credential.user!.uid,
+         email: emailController.text,
+          name: nameController.text,
+         favorites: []
+        ));
         Navigator.pop(context);
         Navigator.pushNamedAndRemoveUntil(context, HomeScreen.routeName, (route) => false,);
-      }on FirebaseAuthException catch(e){
+      }on myUser.FirebaseAuthException catch(e){
         Navigator.pop(context);
       if(e.code == FirebaseAuthCodes.weakPass){
       DialogUtils.showMessageDialog(

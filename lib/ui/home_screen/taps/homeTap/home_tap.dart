@@ -1,8 +1,15 @@
+import 'package:evently/core/FireStoreHandler.dart';
 import 'package:evently/core/color_manger.dart';
+import 'package:evently/providers/userProvider.dart';
 import 'package:evently/ui/home_screen/taps/homeTap/event%20widget.dart';
+import 'package:evently/ui/home_screen/taps/homeTap/widgets/AllEvents.dart';
+import 'package:evently/ui/home_screen/taps/homeTap/widgets/BirthdayEvents.dart';
+import 'package:evently/ui/home_screen/taps/homeTap/widgets/BookEvents.dart';
+import 'package:evently/ui/home_screen/taps/homeTap/widgets/SportEvents.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:gap/gap.dart';
+import 'package:provider/provider.dart';
 
 import '../../../../core/asset_manager.dart';
 
@@ -13,9 +20,14 @@ class HomeTap extends StatefulWidget {
 
 class _HomeTapState extends State<HomeTap> {
   int selectedIndex = 0 ;
-
+  @override
+  void initState() {
+    // TODO: implement initState
+    super.initState();
+  }
   @override
   Widget build(BuildContext context) {
+    UserProvider userProvider = Provider.of<UserProvider>(context);
     return
       DefaultTabController(
         length: 4,
@@ -42,7 +54,9 @@ class _HomeTapState extends State<HomeTap> {
                   fontSize: 14,
                   fontWeight: FontWeight.w400
               ),),
-            Text("John Safwat",style: Theme.of(context).textTheme.headlineMedium,),
+            userProvider.isLoading
+            ?Center(child: CircularProgressIndicator(color: Colors.white,),)
+            :Text(userProvider.user?.name??"data unavailable",style: Theme.of(context).textTheme.headlineMedium,),
             Gap(8),
             Row(
               children: [
@@ -189,22 +203,10 @@ class _HomeTapState extends State<HomeTap> {
                 child: TabBarView(
                   physics: NeverScrollableScrollPhysics(),
                     children: [
-                  ListView.separated(itemBuilder: (context, index) => EventWidget(),
-                      separatorBuilder: (context, index) => Gap(16),
-                      itemCount: 10
-                  ),
-                  ListView.separated(itemBuilder: (context, index) => EventWidget(),
-                      separatorBuilder: (context, index) => Gap(16),
-                      itemCount: 10
-                  ),
-                  ListView.separated(itemBuilder: (context, index) => EventWidget(),
-                      separatorBuilder: (context, index) => Gap(16),
-                      itemCount: 10
-                  ),
-                  ListView.separated(itemBuilder: (context, index) => EventWidget(),
-                      separatorBuilder: (context, index) => Gap(16),
-                      itemCount: 10
-                  ),
+                      AllEvents(),
+                      BirthdayEvents(),
+                      SportEvents(),
+                      BookEvents()
                 ]),
               ),
             )
